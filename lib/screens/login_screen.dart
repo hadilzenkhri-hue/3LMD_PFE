@@ -35,7 +35,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    _handle(context.read<AppState>().login(_emailController.text, _passwordController.text, _role));
+    _handle(
+      context.read<AppState>().login(
+        _emailController.text,
+        _passwordController.text,
+        _role,
+      ),
+    );
   }
 
   void _demo(UserRole role) {
@@ -70,27 +76,46 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(Icons.school_rounded, color: theme.colorScheme.secondary),
-            const SizedBox(width: 10),
-            Flexible(child: Text(l10n.appShortTitle, overflow: TextOverflow.ellipsis)),
+            if (MediaQuery.sizeOf(context).width >= 600) ...<Widget>[
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  l10n.appShortTitle,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+            ],
           ],
         ),
         actions: <Widget>[
-          Tooltip(
-            message: l10n.switchLanguageTooltip,
-            child: TextButton.icon(
+          if (MediaQuery.sizeOf(context).width < 520)
+            IconButton(
               key: const Key('toggle-language'),
+              tooltip: l10n.switchLanguageTooltip,
               onPressed: state.toggleLocale,
               icon: const Icon(Icons.translate_rounded),
-              label: Text(l10n.switchLanguage),
+            )
+          else
+            Tooltip(
+              message: l10n.switchLanguageTooltip,
+              child: TextButton.icon(
+                key: const Key('toggle-language'),
+                onPressed: state.toggleLocale,
+                icon: const Icon(Icons.translate_rounded),
+                label: Text(l10n.switchLanguage),
+              ),
             ),
-          ),
           IconButton(
             key: const Key('toggle-theme'),
             tooltip: state.isDark ? l10n.lightMode : l10n.darkMode,
             onPressed: state.toggleTheme,
-            icon: Icon(state.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+            icon: Icon(
+              state.isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -98,6 +123,11 @@ class _LoginScreenState extends State<LoginScreen> {
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final bool wide = constraints.maxWidth >= 900;
+          final double horizontalPadding = constraints.maxWidth < 600 ? 16 : 24;
+          final double contentWidth =
+              (constraints.maxWidth - horizontalPadding * 2)
+                  .clamp(0.0, 1100.0)
+                  .toDouble();
           final Widget form = _LoginCard(
             formKey: _formKey,
             emailController: _emailController,
@@ -111,10 +141,13 @@ class _LoginScreenState extends State<LoginScreen> {
           );
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 24,
+            ),
             child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
+              child: SizedBox(
+                width: contentWidth,
                 child: wide
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,13 +158,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       )
                     : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           const _BrandingPanel(compact: true),
                           const SizedBox(height: 24),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 480),
-                            child: form,
-                          ),
+                          form,
                         ],
                       ),
               ),
@@ -159,12 +190,18 @@ class _BrandingPanel extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final ThemeData theme = Theme.of(context);
     final DateTime now = DateTime.now();
-    final String today = DateFormat.yMMMMEEEEd(l10n.locale.toLanguageTag()).format(now);
+    final String today = DateFormat.yMMMMEEEEd(l10n.locale.toLanguageTag())
+        .format(now);
     final bool dark = theme.brightness == Brightness.dark;
-    final Color heroStart = dark ? const Color(0xFF1B3554) : const Color(0xFF1D426B);
-    final Color heroEnd = dark ? const Color(0xFF101D30) : const Color(0xFF102B49);
+    final Color heroStart = dark
+        ? const Color(0xFF1B3554)
+        : const Color(0xFF1D426B);
+    final Color heroEnd = dark
+        ? const Color(0xFF101D30)
+        : const Color(0xFF102B49);
 
     return Container(
+      key: const Key('branding-panel'),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
@@ -206,19 +243,29 @@ class _BrandingPanel extends StatelessWidget {
                   height: 270,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.07), width: 1.5),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.07),
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
               Column(
-                crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                crossAxisAlignment: compact
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: <Widget>[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.12),
+                      ),
                     ),
                     child: Text(
                       l10n.university,
@@ -231,12 +278,17 @@ class _BrandingPanel extends StatelessWidget {
                   const SizedBox(height: 20),
                   Text(
                     l10n.appTitle,
+                    key: const Key('branding-title'),
                     textAlign: compact ? TextAlign.center : TextAlign.start,
-                    style: (compact ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      height: 1.22,
-                    ),
+                    style:
+                        (compact
+                                ? theme.textTheme.headlineSmall
+                                : theme.textTheme.displaySmall)
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              height: 1.22,
+                            ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -257,7 +309,9 @@ class _BrandingPanel extends StatelessWidget {
                           children: <Widget>[
                             Text(
                               l10n.statusPreview,
-                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             const Wrap(
@@ -273,7 +327,11 @@ class _BrandingPanel extends StatelessWidget {
                             const SizedBox(height: 20),
                             const Divider(),
                             const SizedBox(height: 16),
-                            _InfoRow(icon: Icons.event_rounded, label: l10n.today, value: today),
+                            _InfoRow(
+                              icon: Icons.event_rounded,
+                              label: l10n.today,
+                              value: today,
+                            ),
                             const SizedBox(height: 8),
                             _InfoRow(
                               icon: Icons.calendar_month_rounded,
@@ -296,7 +354,11 @@ class _BrandingPanel extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;
@@ -309,11 +371,18 @@ class _InfoRow extends StatelessWidget {
       children: <Widget>[
         Icon(icon, size: 18, color: theme.colorScheme.secondary),
         const SizedBox(width: 8),
-        Text('$label: ', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          '$label: ',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         Flexible(
           child: Text(
             value,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -361,12 +430,16 @@ class _LoginCard extends StatelessWidget {
             children: <Widget>[
               Text(
                 l10n.loginTitle,
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.loginSubtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 24),
               Text(l10n.role, style: theme.textTheme.labelLarge),
@@ -423,15 +496,21 @@ class _LoginCard extends StatelessWidget {
                   suffixIcon: IconButton(
                     tooltip: obscure ? l10n.showPassword : l10n.hidePassword,
                     onPressed: onToggleObscure,
-                    icon: Icon(obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+                    icon: Icon(
+                      obscure
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
+                    ),
                   ),
                 ),
-                validator: (String? v) => (v == null || v.isEmpty) ? l10n.requiredField : null,
+                validator: (String? v) =>
+                    (v == null || v.isEmpty) ? l10n.requiredField : null,
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
-                  onPressed: () => showResult(context, ActionResult.ok('login.forgotHint')),
+                  onPressed: () =>
+                      showResult(context, ActionResult.ok('login.forgotHint')),
                   child: Text(l10n.forgotPassword),
                 ),
               ),
@@ -449,7 +528,9 @@ class _LoginCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       l10n.t('login.demoTitle'),
-                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   const Expanded(child: Divider()),
@@ -461,11 +542,12 @@ class _LoginCard extends StatelessWidget {
                 runSpacing: 8,
                 alignment: WrapAlignment.center,
                 children: <Widget>[
-                  for (final (UserRole r, IconData icon) in const <(UserRole, IconData)>[
-                    (UserRole.student, Icons.person_rounded),
-                    (UserRole.teacher, Icons.co_present_rounded),
-                    (UserRole.admin, Icons.admin_panel_settings_rounded),
-                  ])
+                  for (final (UserRole r, IconData icon)
+                      in const <(UserRole, IconData)>[
+                        (UserRole.student, Icons.person_rounded),
+                        (UserRole.teacher, Icons.co_present_rounded),
+                        (UserRole.admin, Icons.admin_panel_settings_rounded),
+                      ])
                     OutlinedButton.icon(
                       key: Key('demo-${r.name}'),
                       onPressed: () => onDemo(r),
@@ -476,9 +558,13 @@ class _LoginCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                l10n.format('login.demoHint', <String, String>{'password': MockSeed.demoPassword}),
+                l10n.format('login.demoHint', <String, String>{
+                  'password': MockSeed.demoPassword,
+                }),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),

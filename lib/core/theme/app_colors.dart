@@ -62,7 +62,12 @@ class StatusColors extends ThemeExtension<StatusColors> {
   );
 
   @override
-  StatusColors copyWith({Color? accepted, Color? pending, Color? rejected, Color? draft}) {
+  StatusColors copyWith({
+    Color? accepted,
+    Color? pending,
+    Color? rejected,
+    Color? draft,
+  }) {
     return StatusColors(
       accepted: accepted ?? this.accepted,
       pending: pending ?? this.pending,
