@@ -158,79 +158,139 @@ class _BrandingPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final ThemeData theme = Theme.of(context);
-    final ColorScheme cs = theme.colorScheme;
     final DateTime now = DateTime.now();
     final String today = DateFormat.yMMMMEEEEd(l10n.locale.toLanguageTag()).format(now);
+    final bool dark = theme.brightness == Brightness.dark;
+    final Color heroStart = dark ? const Color(0xFF1B3554) : const Color(0xFF1D426B);
+    final Color heroEnd = dark ? const Color(0xFF101D30) : const Color(0xFF102B49);
 
-    return Column(
-      crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: cs.secondary.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            l10n.university,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: cs.secondary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: <Color>[heroStart, heroEnd],
         ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.appTitle,
-          textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: (compact ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: cs.primary,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.tagline,
-          textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: theme.textTheme.titleMedium?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        if (!compact) ...<Widget>[
-          const SizedBox(height: 32),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(l10n.statusPreview, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 12),
-                  const Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      StatusBadge(status: ProjectStatus.accepted),
-                      StatusBadge(status: ProjectStatus.pending),
-                      StatusBadge(status: ProjectStatus.rejected),
-                      StatusBadge(status: ProjectStatus.draft),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  _InfoRow(icon: Icons.event_rounded, label: l10n.today, value: today),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.calendar_month_rounded,
-                    label: l10n.academicYear,
-                    value: _academicYear(now),
-                  ),
-                ],
-              ),
-            ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: heroStart.withValues(alpha: 0.18),
+            blurRadius: 28,
+            offset: const Offset(0, 14),
           ),
         ],
-      ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: EdgeInsets.all(compact ? 22 : 30),
+          child: Stack(
+            children: <Widget>[
+              PositionedDirectional(
+                top: -88,
+                end: -78,
+                child: Container(
+                  width: 230,
+                  height: 230,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.045),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                bottom: -132,
+                start: -96,
+                child: Container(
+                  width: 270,
+                  height: 270,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.07), width: 1.5),
+                  ),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    ),
+                    child: Text(
+                      l10n.university,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: const Color(0xFFF1D58C),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    l10n.appTitle,
+                    textAlign: compact ? TextAlign.center : TextAlign.start,
+                    style: (compact ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.22,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.tagline,
+                    textAlign: compact ? TextAlign.center : TextAlign.start,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      height: 1.55,
+                    ),
+                  ),
+                  if (!compact) ...<Widget>[
+                    const SizedBox(height: 30),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.statusPreview,
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 14),
+                            const Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: <Widget>[
+                                StatusBadge(status: ProjectStatus.accepted),
+                                StatusBadge(status: ProjectStatus.pending),
+                                StatusBadge(status: ProjectStatus.rejected),
+                                StatusBadge(status: ProjectStatus.draft),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            const Divider(),
+                            const SizedBox(height: 16),
+                            _InfoRow(icon: Icons.event_rounded, label: l10n.today, value: today),
+                            const SizedBox(height: 8),
+                            _InfoRow(
+                              icon: Icons.calendar_month_rounded,
+                              label: l10n.academicYear,
+                              value: _academicYear(now),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

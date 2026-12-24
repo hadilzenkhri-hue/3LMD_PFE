@@ -1,14 +1,13 @@
 # Netlify build configuration for Smart PFE (Flutter Web).
-# Keep this Flutter version aligned with the version in .metadata.
+# Keep the Flutter version aligned with .metadata (3.50.3).
 
 [build]
-  command = "git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git /tmp/flutter-sdk && export PATH=\"/tmp/flutter-sdk/bin:$PATH\" && flutter config --no-analytics --enable-web && flutter pub get --enforce-lockfile && flutter build web --release"
+  command = "git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git /tmp/flutter-sdk && export PATH=\"/tmp/flutter-sdk/bin:$PATH\" && flutter config --no-analytics --enable-web && flutter pub get --enforce-lockfile && flutter build web --release --optimization-level=2 --no-wasm-dry-run --no-tree-shake-icons --no-source-maps"
   publish = "build/web"
 
 [build.environment]
   FLUTTER_SUPPRESS_ANALYTICS = "true"
 
-# Flutter Web is a single-page application. Let Flutter handle client-side routes.
 [[redirects]]
   from = "/*"
   to = "/index.html"

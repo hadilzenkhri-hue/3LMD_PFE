@@ -3,22 +3,22 @@ import 'package:material_ui/material_ui.dart';
 /// Academic palette for Kasdi Merbah University – Ouargla.
 abstract final class AppColors {
   // Light
-  static const Color lightBackground = Color(0xFFF8F9FA);
+  static const Color lightBackground = Color(0xFFF3F6FB);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightPrimary = Color(0xFF1E3A5F);
-  static const Color lightAccent = Color(0xFFC59B27);
-  static const Color lightText = Color(0xFF0F172A);
-  static const Color lightMutedText = Color(0xFF475569);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightPrimary = Color(0xFF1D426B);
+  static const Color lightAccent = Color(0xFFB78A2B);
+  static const Color lightText = Color(0xFF14243A);
+  static const Color lightMutedText = Color(0xFF5B6B81);
+  static const Color lightBorder = Color(0xFFDCE5F0);
 
   // Dark
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkCard = Color(0xFF1E293B);
-  static const Color darkPrimary = Color(0xFF60A5FA);
-  static const Color darkAccent = Color(0xFFD4AF37);
-  static const Color darkText = Color(0xFFF1F5F9);
-  static const Color darkMutedText = Color(0xFF94A3B8);
-  static const Color darkBorder = Color(0xFF334155);
+  static const Color darkBackground = Color(0xFF0D1726);
+  static const Color darkCard = Color(0xFF17263A);
+  static const Color darkPrimary = Color(0xFF79AEE8);
+  static const Color darkAccent = Color(0xFFD6B35E);
+  static const Color darkText = Color(0xFFF0F4FA);
+  static const Color darkMutedText = Color(0xFFA4B3C6);
+  static const Color darkBorder = Color(0xFF2C405A);
 
   // Status
   static const Color accepted = Color(0xFF16A34A);
