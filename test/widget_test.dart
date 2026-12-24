@@ -1,0 +1,198 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_pfe/core/app_state.dart';
+import 'package:smart_pfe/main.dart';
+import 'package:smart_pfe/models/enums.dart';
+import 'package:smart_pfe/screens/login_screen.dart';
+import 'package:smart_pfe/screens/shell/role_shell.dart';
+import 'package:smart_pfe/screens/shell/shell_section.dart';
+
+void main() {
+  // No network in tests: fall back to the default font instead of fetching.
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  Widget buildApp(AppState state) => ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: const SmartPfeApp(),
+      );
+
+  void useSize(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    final Finder f = find.byKey(Key(key));
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  TextDirection directionOf(WidgetTester tester, Finder f) => Directionality.of(tester.element(f.first));
+
+  testWidgets('language toggle flips text and direction', (WidgetTester tester) async {
+    useSize(tester, const Size(1400, 1000));
+    final AppState state = AppState();
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('جامعة قاصدي مرباح - ورقلة'), findsOneWidget);
+    expect(directionOf(tester, find.byKey(const Key('sign-in'))), TextDirection.rtl);
+
+    await tapKey(tester, 'toggle-language');
+
+    expect(state.isArabic, isFalse);
+    expect(find.text('Kasdi Merbah University - Ouargla'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget); // short label, no mid-word wrap
+    expect(directionOf(tester, find.byKey(const Key('sign-in'))), TextDirection.ltr);
+  });
+
+  testWidgets('theme toggle switches to dark mode', (WidgetTester tester) async {
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+
+    expect(Theme.of(tester.element(find.byKey(const Key('sign-in')))).brightness, Brightness.light);
+    await tapKey(tester, 'toggle-theme');
+    expect(state.isDark, isTrue);
+    expect(Theme.of(tester.element(find.byKey(const Key('sign-in')))).brightness, Brightness.dark);
+  });
+
+  testWidgets('wrong credentials stay on the login screen', (WidgetTester tester) async {
+    useSize(tester, const Size(1400, 1000));
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'nobody@univ-ouargla.dz');
+    await tester.enterText(find.byType(TextFormField).last, 'wrong');
+    await tapKey(tester, 'sign-in');
+
+    expect(find.text('Incorrect email or password.'), findsOneWidget);
+    expect(find.byType(RoleShell), findsNothing);
+  });
+
+  for (final UserRole role in UserRole.values) {
+    testWidgets('demo ${role.name} login opens its shell, every section renders, logout returns',
+        (WidgetTester tester) async {
+      useSize(tester, const Size(1400, 1000));
+      final AppState state = AppState(locale: const Locale('en'));
+      await tester.pumpWidget(buildApp(state));
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'demo-${role.name}');
+
+      expect(state.currentRole, role);
+      expect(find.byType(RoleShell), findsOneWidget);
+      expect(find.byKey(Key('role-badge-${role.name}')), findsOneWidget);
+      expect(find.byType(NavigationRail), findsOneWidget);
+
+      for (final ShellSection s in ShellSection.forRole(role)) {
+        await tester.tap(find.byKey(Key('nav-${s.id}')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey<String>('section-${s.id}')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+
+      // Same sections in Arabic (RTL).
+      await tapKey(tester, 'toggle-language');
+      expect(directionOf(tester, find.byType(NavigationRail)), TextDirection.rtl);
+      await tapKey(tester, 'toggle-language');
+
+      await tapKey(tester, 'logout');
+      expect(state.isLoggedIn, isFalse);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(RoleShell), findsNothing);
+    });
+  }
+
+  testWidgets('narrow screens use a drawer', (WidgetTester tester) async {
+    useSize(tester, const Size(420, 900));
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+
+    await tapKey(tester, 'demo-student');
+    expect(find.byType(NavigationRail), findsNothing);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('drawer-explore')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('section-explore')), findsOneWidget);
+    expect(find.byType(Drawer), findsNothing); // closed after selection
+  });
+
+  for (final UserRole role in <UserRole>[UserRole.student, UserRole.teacher]) {
+    testWidgets('every ${role.name} section renders on a phone in Arabic (RTL)', (WidgetTester tester) async {
+      useSize(tester, const Size(390, 844));
+      final AppState state = AppState();
+      await tester.pumpWidget(buildApp(state));
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'demo-${role.name}');
+
+      for (final ShellSection s in ShellSection.forRole(role)) {
+        await tester.tap(find.byType(DrawerButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key('drawer-${s.id}')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey<String>('section-${s.id}')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: s.id);
+      }
+      expect(directionOf(tester, find.byType(RoleShell)), TextDirection.rtl);
+    });
+  }
+
+  testWidgets('notification panel shows unread items and marks them read', (WidgetTester tester) async {
+    useSize(tester, const Size(1400, 1000));
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'demo-admin');
+
+    expect(state.unreadCount, 2);
+    await tester.tap(find.byKey(const Key('notifications')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notification-panel')), findsOneWidget);
+    expect(find.text('Topics awaiting approval'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all as read'));
+    await tester.pumpAndSettle();
+    expect(state.unreadCount, 0);
+  });
+
+  testWidgets('admin can run an allocation from the shell', (WidgetTester tester) async {
+    useSize(tester, const Size(1400, 1000));
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'demo-admin');
+
+    await tester.tap(find.byKey(const Key('nav-allocation')));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'run-hybrid');
+
+    expect(state.lastAllocation?.method, AllocationMethod.hybrid);
+    expect(find.text('Satisfaction rate'), findsOneWidget);
+
+    await tapKey(tester, 'approve-allocation');
+    expect(state.lastAllocation!.isApproved, isTrue);
+    expect(state.allocationCandidates, isEmpty);
+  });
+
+  testWidgets('shell routes are guarded when logged out', (WidgetTester tester) async {
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pushNamed('/admin');
+    await tester.pumpAndSettle();
+    expect(find.byType(RoleShell), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+}
