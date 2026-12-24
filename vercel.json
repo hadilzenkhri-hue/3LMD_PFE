@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git /tmp/flutter-sdk && export PATH=\"/tmp/flutter-sdk/bin:$PATH\" && flutter config --no-analytics --enable-web && flutter pub get --enforce-lockfile && flutter build web --release --optimization-level=2 --no-wasm-dry-run --no-tree-shake-icons --no-source-maps",
+  "outputDirectory": "build/web",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
