@@ -13,10 +13,14 @@ class AppLocalizations {
 
   final Locale locale;
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   static AppLocalizations of(BuildContext context) {
-    final AppLocalizations? result = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final AppLocalizations? result = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
     assert(result != null, 'AppLocalizations not found in context.');
     return result!;
   }
@@ -24,22 +28,49 @@ class AppLocalizations {
   bool get isArabic => locale.languageCode == 'ar';
 
   /// All translation tables, by language code.
-  static const Map<String, Map<String, String>> strings = <String, Map<String, String>>{
-    'en': stringsEn,
-    'ar': stringsAr,
-  };
+  static const Map<String, Map<String, String>> strings =
+      <String, Map<String, String>>{'en': stringsEn, 'ar': stringsAr};
 
   /// Looks up [key]; falls back to English, then to the key itself.
-  String t(String key) => strings[locale.languageCode]?[key] ?? stringsEn[key] ?? key;
+  String t(String key) =>
+      strings[locale.languageCode]?[key] ?? stringsEn[key] ?? key;
 
   /// Like [t], replacing `{name}` placeholders with [args]. Argument values
   /// starting with `@` are translation keys themselves.
-  String format(String key, [Map<String, String> args = const <String, String>{}]) {
+  String format(
+    String key, [
+    Map<String, String> args = const <String, String>{},
+  ]) {
     String s = t(key);
     args.forEach((String k, String v) {
-      s = s.replaceAll('{$k}', v.startsWith('@') ? t(v.substring(1)) : v);
+      final bool numeric = RegExp(r'^\s*[-+]?\d+(?:[.,:/-]\d+)*%?\s*$')
+          .hasMatch(v);
+      final String value = v.startsWith('@')
+          ? t(v.substring(1))
+          : (isArabic && numeric ? '\u2066$v\u2069' : v);
+      s = s.replaceAll('{$k}', value);
     });
     return s;
+  }
+
+  /// Arabic-aware count labels. Values are isolated left-to-right so digits
+  /// remain in their natural order inside RTL paragraphs.
+  String countLabel(String unit, int count) {
+    final String category;
+    if (count == 0) {
+      category = 'zero';
+    } else if (count == 1) {
+      category = 'one';
+    } else if (count == 2) {
+      category = 'two';
+    } else if (isArabic && count >= 3 && count <= 10) {
+      category = 'few';
+    } else if (isArabic && count >= 11 && count <= 99) {
+      category = 'many';
+    } else {
+      category = 'other';
+    }
+    return format('count.$unit.$category', <String, String>{'count': '$count'});
   }
 
   String get appTitle => t('appTitle');
@@ -74,11 +105,13 @@ class AppLocalizations {
   String get hidePassword => t('hidePassword');
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => AppLocalizations.strings.containsKey(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      AppLocalizations.strings.containsKey(locale.languageCode);
 
   @override
   Future<AppLocalizations> load(Locale locale) =>

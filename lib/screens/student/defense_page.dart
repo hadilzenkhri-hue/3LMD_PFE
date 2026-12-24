@@ -23,11 +23,13 @@ class StudentDefensePage extends StatelessWidget {
       actions: <Widget>[
         FilledButton.icon(
           key: const Key('download-convocation'),
-          onPressed: () => showResultDialog(
-            context,
-            s.downloadConvocation(),
-            titleKey: d == null ? null : 'dialog.convocation',
-          ),
+          onPressed: d == null
+              ? null
+              : () => showResultDialog(
+                  context,
+                  s.downloadConvocation(),
+                  titleKey: 'dialog.convocation',
+                ),
           icon: const Icon(Icons.picture_as_pdf_rounded),
           label: Text(l10n.t('action.downloadConvocation')),
         ),

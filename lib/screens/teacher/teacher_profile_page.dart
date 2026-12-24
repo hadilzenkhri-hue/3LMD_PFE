@@ -1,3 +1,5 @@
+// ignore_for_file: curly_braces_in_flow_control_structures
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -40,7 +42,13 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
 
   @override
   void dispose() {
-    for (final TextEditingController c in <TextEditingController>[_rank, _keywords, _bio, _min, _max]) {
+    for (final TextEditingController c in <TextEditingController>[
+      _rank,
+      _keywords,
+      _bio,
+      _min,
+      _max,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -96,8 +104,13 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
                         key: const Key('profile-rank'),
                         controller: _rank,
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: l10n.t('field.rank'), hintText: 'MCA, MCB, MAA, Professor'),
-                        validator: (String? v) => (v ?? '').trim().isEmpty ? l10n.t('requiredField') : null,
+                        decoration: InputDecoration(
+                          labelText: l10n.t('field.rank'),
+                          hintText: 'MCA, MCB, MAA, Professor',
+                        ),
+                        validator: (String? v) => (v ?? '').trim().isEmpty
+                            ? l10n.t('requiredField')
+                            : null,
                       ),
                     ),
                     SizedBox(
@@ -106,11 +119,18 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
                         key: const Key('profile-specialty'),
                         initialValue: _specialty,
                         isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.t('field.specialty')),
+                        decoration: InputDecoration(
+                          labelText: l10n.t('field.specialty'),
+                        ),
                         items: <DropdownMenuItem<String>>[
-                          for (final String sp in s.specialties) DropdownMenuItem<String>(value: sp, child: Text(sp)),
+                          for (final String sp in s.specialties)
+                            DropdownMenuItem<String>(
+                              value: sp,
+                              child: Text(sp),
+                            ),
                         ],
-                        onChanged: (String? v) => setState(() => _specialty = v ?? _specialty),
+                        onChanged: (String? v) =>
+                            setState(() => _specialty = v ?? _specialty),
                       ),
                     ),
                   ],
@@ -131,7 +151,10 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
                   controller: _bio,
                   minLines: 3,
                   maxLines: 6,
-                  decoration: InputDecoration(labelText: l10n.t('field.bio'), alignLabelWithHint: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.t('field.bio'),
+                    alignLabelWithHint: true,
+                  ),
                 ),
               ],
             ),
@@ -142,7 +165,11 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(l10n.format('field.currentLoad', <String, String>{'load': '${t.currentLoad}'})),
+                Text(
+                  l10n.format('field.currentLoad', <String, String>{
+                    'load': l10n.countLabel('groups', t.currentLoad),
+                  }),
+                ),
                 const SizedBox(height: 8),
                 CapacityBar(teacher: t),
                 const FieldGap(),
@@ -157,7 +184,9 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
                         controller: _min,
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: l10n.t('field.minCapacity')),
+                        decoration: InputDecoration(
+                          labelText: l10n.t('field.minCapacity'),
+                        ),
                         validator: intField,
                       ),
                     ),
@@ -169,15 +198,21 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _save(s),
-                        decoration: InputDecoration(labelText: l10n.t('field.maxCapacity')),
+                        decoration: InputDecoration(
+                          labelText: l10n.t('field.maxCapacity'),
+                        ),
                         validator: (String? v) {
                           final String? base = intField(v);
                           if (base != null) return base;
                           final int max = int.parse(v!.trim());
                           final int? min = int.tryParse(_min.text.trim());
-                          if (min != null && min > max) return l10n.t('profile.minAboveMax');
+                          if (min != null && min > max)
+                            return l10n.t('profile.minAboveMax');
                           if (max < t.currentLoad) {
-                            return l10n.format('profile.maxBelowLoad', <String, String>{'load': '${t.currentLoad}'});
+                            return l10n.format(
+                              'profile.maxBelowLoad',
+                              <String, String>{'load': '${t.currentLoad}'},
+                            );
                           }
                           return null;
                         },
@@ -197,7 +232,10 @@ class _TeacherProfilePageState extends State<TeacherProfilePage> {
               label: Text(l10n.t('action.save')),
             ),
           ),
-          Text(l10n.t('card.publicPreview'), style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            l10n.t('card.publicPreview'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           TeacherCard(teacher: t),
         ],
       ),

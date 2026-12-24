@@ -37,7 +37,8 @@ const Map<String, String> stringsEn = <String, String>{
   'login.demo.teacher': 'Demo supervisor',
   'login.demo.admin': 'Demo admin',
   'login.demoHint': 'Demo accounts use the password {password}',
-  'login.forgotHint': 'Prototype: contact the department secretariat to reset your password.',
+  'login.forgotHint':
+      'Prototype: contact the department secretariat to reset your password.',
 
   // Roles
   'role.student': 'Student',
@@ -72,18 +73,23 @@ const Map<String, String> stringsEn = <String, String>{
   // Page subtitles
   'page.request.subtitle': 'Track your supervision request and preferences.',
   'page.topics.subtitle': 'Approved topics proposed by supervisors.',
-  'page.teachers.subtitle': 'Supervisors, their research interests and available seats.',
-  'page.progress.subtitle': 'Project progress, deliverables and supervisor feedback.',
+  'page.teachers.subtitle':
+      'Supervisors, their research interests and available seats.',
+  'page.progress.subtitle':
+      'Project progress, deliverables and supervisor feedback.',
   'page.defense.subtitle': 'Your defense date, room and jury.',
-  'page.incoming.subtitle': 'Requests from student groups waiting for your decision.',
+  'page.incoming.subtitle':
+      'Requests from student groups waiting for your decision.',
   'page.myTopics.subtitle': 'Topics you proposed and their approval status.',
   'page.supervised.subtitle': 'Groups you supervise and their progress.',
   'page.profile.subtitle': 'Your public profile and supervision capacity.',
-  'page.adminOverview.subtitle': 'Department-wide view of groups, topics and supervision load.',
+  'page.adminOverview.subtitle':
+      'Department-wide view of groups, topics and supervision load.',
   'page.phases.subtitle': 'Open or close each phase of the academic year.',
   'page.topicApprovals.subtitle': 'Review topics submitted by supervisors.',
-  'page.delegated.subtitle': 'Groups that asked the administration to choose a supervisor.',
-  'page.allocation.subtitle': '{count} group(s) currently without a supervisor.',
+  'page.delegated.subtitle':
+      'Groups that asked the administration to choose a supervisor.',
+  'page.allocation.subtitle': '{count} eligible group(s) ready for allocation.',
   'page.defenseSchedule.subtitle': 'Scheduled defenses, rooms and juries.',
 
   // Stats
@@ -156,7 +162,8 @@ const Map<String, String> stringsEn = <String, String>{
 
   // Empty states
   'empty.none': 'Nothing here yet.',
-  'empty.noSupervisor': 'Progress tracking starts once a supervisor is assigned to your group.',
+  'empty.noSupervisor':
+      'Progress tracking starts once a supervisor is assigned to your group.',
   'empty.noDefense': 'No defense has been scheduled yet.',
   'empty.noRequests': 'No pending requests.',
   'empty.noGroups': 'You do not supervise any group yet.',
@@ -215,7 +222,8 @@ const Map<String, String> stringsEn = <String, String>{
   'phase.opened': 'Phase opened: {phase}.',
   'phase.closedOk': 'Phase closed: {phase}.',
   'req.alreadyAssigned': 'Your group already has a supervisor.',
-  'req.alreadyActive': 'You already have a request in progress. Withdraw it first.',
+  'req.alreadyActive':
+      'You already have a request in progress. Withdraw it first.',
   'req.topicRequired': 'Choose a topic.',
   'req.topicUnavailable': 'This topic is no longer available.',
   'req.specialtyMismatch': 'This topic belongs to another specialty.',
@@ -224,7 +232,8 @@ const Map<String, String> stringsEn = <String, String>{
   'req.teacherFull': '{teacher} has no free seats. Choose another supervisor.',
   'req.titleTooShort': 'The title must have at least 5 characters.',
   'req.descTooShort': 'The description must have at least 10 characters.',
-  'req.teacherOrDelegate': 'Choose a supervisor or delegate the choice to the administration.',
+  'req.teacherOrDelegate':
+      'Choose a supervisor or delegate the choice to the administration.',
   'req.submitted': 'Request sent to {teacher}.',
   'req.submittedToAdmin': 'Request sent to the administration.',
   'req.nothingToWithdraw': 'There is no request in progress.',
@@ -250,7 +259,8 @@ const Map<String, String> stringsEn = <String, String>{
   'file.uploaded': '{file} uploaded.',
   'profile.invalidCapacity': 'Capacities must be positive numbers.',
   'profile.minAboveMax': 'The minimum capacity cannot exceed the maximum.',
-  'profile.maxBelowLoad': 'The maximum cannot be below your current load ({load}).',
+  'profile.maxBelowLoad':
+      'The maximum cannot be below your current load ({load}).',
   'profile.nameRequired': 'Enter your full name.',
   'profile.saved': 'Profile saved.',
   'topic.added': 'Topic submitted for approval.',
@@ -287,7 +297,8 @@ const Map<String, String> stringsEn = <String, String>{
   'alloc.none': 'Run an allocation first.',
   'alloc.alreadyApproved': 'This allocation is already approved.',
   'alloc.overridden': '{group} manually assigned to {teacher}.',
-  'alloc.approved': 'Allocation approved: {applied} applied, {skipped} skipped.',
+  'alloc.approved':
+      'Allocation approved: {applied} applied, {skipped} skipped.',
   'alloc.exported': 'CSV summary copied to the clipboard.',
   'defense.groupNotReady': 'The group must have a supervisor first.',
   'defense.alreadyScheduled': 'This group already has a defense.',
@@ -302,7 +313,8 @@ const Map<String, String> stringsEn = <String, String>{
   'notif.topicsPending.title': 'Topics awaiting approval',
   'notif.topicsPending.body': '{count} topics are waiting for your review.',
   'notif.delegated.title': 'New delegated request',
-  'notif.delegated.body': '{group} asked the administration to choose a supervisor.',
+  'notif.delegated.body':
+      '{group} asked the administration to choose a supervisor.',
   'notif.newRequest.title': 'New supervision request',
   'notif.newRequest.body': '{group} sent you a request.',
   'notif.capacity.title': 'Capacity almost reached',
@@ -312,7 +324,8 @@ const Map<String, String> stringsEn = <String, String>{
   'notif.deadline.title': 'Upcoming deadline',
   'notif.deadline.body': 'Student requests close on {date}.',
   'notif.rejected.title': 'Request rejected',
-  'notif.rejected.body': '{teacher} rejected your request. Check the reason and reapply.',
+  'notif.rejected.body':
+      '{teacher} rejected your request. Check the reason and reapply.',
   'notif.accepted.title': 'Request accepted',
   'notif.accepted.body': '{teacher} accepted to supervise your group.',
   'notif.withdrawn.title': 'Request withdrawn',
@@ -330,11 +343,13 @@ const Map<String, String> stringsEn = <String, String>{
   'notif.topicRejected.title': 'Topic rejected',
   'notif.topicRejected.body': '"{topic}" was rejected. See the reason.',
   'notif.topicModification.title': 'Modification requested',
-  'notif.topicModification.body': 'The administration asked you to revise "{topic}".',
+  'notif.topicModification.body':
+      'The administration asked you to revise "{topic}".',
   'notif.assigned.title': 'Supervisor assigned',
   'notif.assigned.body': '{teacher} is now your supervisor.',
   'notif.groupAssigned.title': 'New group assigned',
-  'notif.groupAssigned.body': '{group} was assigned to you by the administration.',
+  'notif.groupAssigned.body':
+      '{group} was assigned to you by the administration.',
   'notif.defenseScheduled.title': 'Defense scheduled',
   'notif.defenseScheduled.body': 'Your defense is in {room} at {time}.',
   'notif.jury.title': 'Jury assignment',
@@ -348,10 +363,13 @@ const Map<String, String> stringsEn = <String, String>{
   'nav.submit': 'Submit request',
   'nav.workspace': 'Project workspace',
   'nav.supervision': 'Supervision',
-  'page.explore.subtitle': 'Search approved topics and supervisors, then apply.',
-  'page.submit.subtitle': 'Fill in your group, choose a mode and rank your preferences.',
+  'page.explore.subtitle':
+      'Search approved topics and supervisors, then apply.',
+  'page.submit.subtitle':
+      'Fill in your group, choose a mode and rank your preferences.',
   'page.submit.alternativeTitle': 'Submit an alternative request',
-  'page.workspace.subtitle': 'Your topic, supervisor, deliverables and feedback.',
+  'page.workspace.subtitle':
+      'Your topic, supervisor, deliverables and feedback.',
 
   'action.accept': 'Accept',
   'action.reject': 'Reject',
@@ -401,12 +419,14 @@ const Map<String, String> stringsEn = <String, String>{
 
   'dialog.cannotApply': 'You cannot apply right now',
   'dialog.closeTopicTitle': 'Close this topic?',
-  'dialog.closeTopicMessage': '"{topic}" will no longer accept requests. This cannot be undone.',
+  'dialog.closeTopicMessage':
+      '"{topic}" will no longer accept requests. This cannot be undone.',
   'dialog.convocation': 'Convocation ready',
   'dialog.done': 'Done',
   'dialog.error': 'Something went wrong',
   'dialog.editTopic': 'Edit topic',
-  'dialog.editResubmits': 'Saving changes sends the topic back for administration approval.',
+  'dialog.editResubmits':
+      'Saving changes sends the topic back for administration approval.',
   'dialog.note': 'Note',
   'dialog.rejectTitle': 'Reject the request from {group}',
   'dialog.rejectHint': 'The group will see this reason. Be specific so they can submit a better alternative.',
@@ -430,7 +450,7 @@ const Map<String, String> stringsEn = <String, String>{
   'field.assignedGroup': 'Assigned group',
   'field.assignedTo': 'Assigned to {group}',
   'field.bio': 'Short biography',
-  'field.currentLoad': 'Current load: {load} group(s)',
+  'field.currentLoad': 'Current load: {load}',
   'field.delegateToAdmin': 'Delegate teacher selection to the administration',
   'field.delegateHint': 'The administration will choose the most suitable supervisor for your proposal.',
   'field.description': 'Description',
@@ -458,7 +478,8 @@ const Map<String, String> stringsEn = <String, String>{
   'field.title': 'Title',
   'field.unit': 'Unit',
 
-  'picker.hint': 'Tap to rank up to {max} choices; the first one receives your request.',
+  'picker.hint':
+      'Tap to rank up to {max} choices; the first one receives your request.',
   'stat.unread': 'Unread notifications',
   'teacher.full': 'Full',
   'teacher.nearFull': 'Almost full',
@@ -475,7 +496,80 @@ const Map<String, String> stringsEn = <String, String>{
   'group.badStudentId': 'The student ID must have exactly 12 digits.',
   'group.groupNameRequired': 'The group name must have at least 3 characters.',
   'group.infoSaved': 'Group details saved.',
-  'group.locked': 'The group can no longer be changed once a supervisor is assigned.',
-  'req.sameAsRejected': 'Choose a different topic or supervisor than the one that rejected you.',
+  'group.locked':
+      'The group can no longer be changed once a supervisor is assigned.',
+  'req.sameAsRejected':
+      'Choose a different topic or supervisor than the one that rejected you.',
   'review.teacherIsFull': 'This supervisor has no free seats.',
+
+  // Admin tools and report comparisons
+  'nav.accounts': 'Accounts & permissions',
+  'nav.reports': 'Reports & comparison',
+  'page.accounts.subtitle': 'Create, edit and remove prototype accounts linked to existing student groups or supervisors.',
+  'page.reports.subtitle': 'Compare allocation methods on the same set of eligible groups without applying the results.',
+  'stat.eligible': 'Eligible for allocation',
+  'action.addAccount': 'Add account',
+  'action.editAccount': 'Edit account',
+  'action.deleteAccount': 'Delete account',
+  'action.runComparison': 'Compare all methods',
+  'action.scheduleDefense': 'Schedule defense',
+  'action.editDefense': 'Edit schedule',
+  'action.deleteDefense': 'Delete schedule',
+  'action.updateDeadline': 'Change deadline',
+  'action.exportReports': 'Copy comparison CSV',
+  'field.accountRole': 'Account role',
+  'field.linkedEntity': 'Linked profile or group',
+  'field.password': 'Password (at least 6 characters)',
+  'field.accountEmail': 'Login email',
+  'field.group': 'Student group',
+  'field.account': 'Account',
+  'field.method': 'Allocation method',
+  'field.satisfaction': 'Satisfaction',
+  'field.loadVariance': 'Load variance',
+  'field.accountCount': 'Accounts',
+  'field.runDate': 'Comparison date',
+  'dialog.account': 'Account details',
+  'dialog.topicDetails': 'Topic details',
+  'dialog.scheduleDefense': 'Schedule a defense',
+  'dialog.editDefense': 'Edit defense schedule',
+  'dialog.deleteDefense': 'Delete this defense?',
+  'dialog.deleteDefenseMessage': 'The schedule will be removed and the group will return to the unscheduled list.',
+  'account.invalidEmail': 'Enter a valid email address.',
+  'account.passwordTooShort':
+      'The password must contain at least 6 characters.',
+  'account.duplicateEmail': 'This email is already used by another account.',
+  'account.invalidLink':
+      'Choose a valid existing group or supervisor for this role.',
+  'account.entityAlreadyLinked':
+      'This group or supervisor already has an account for this role.',
+  'account.lastAdmin': 'At least one administration account must remain.',
+  'account.cannotDeleteSelf': 'You cannot delete the account currently in use.',
+  'account.notFound': 'Account not found.',
+  'account.created': 'Account created.',
+  'account.updated': 'Account updated.',
+  'account.deleted': 'Account deleted.',
+  'defense.notFound': 'Defense schedule not found.',
+  'defense.updated': 'Defense schedule updated.',
+  'defense.deleted': 'Defense schedule deleted.',
+  'reports.comparisonReady':
+      'The three allocation methods were compared successfully.',
+  'reports.noComparison':
+      'Run the comparison to see the three methods side by side.',
+  'count.groups.zero': 'No groups',
+  'count.groups.one': '1 group',
+  'count.groups.two': '2 groups',
+  'count.groups.few': '{count} groups',
+  'count.groups.many': '{count} groups',
+  'count.groups.other': '{count} groups',
+  'count.seats.zero': 'No seats left',
+  'count.seats.one': '1 seat left',
+  'count.seats.two': '2 seats left',
+  'count.seats.few': '{count} seats left',
+  'count.seats.many': '{count} seats left',
+  'count.seats.other': '{count} seats left',
+  'action.override': 'Change assigned supervisor',
+  'action.requestModification': 'Request changes',
+  'alloc.overrideLabel': 'Manual override',
+  'account.passwordOptional': 'Leave blank to keep the current password.',
+  'field.committeeCount': '{count} jury members selected',
 };

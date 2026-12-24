@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:smart_pfe/core/app_state.dart';
 import 'package:smart_pfe/main.dart';
 import 'package:smart_pfe/models/enums.dart';
+import 'package:smart_pfe/models/models.dart' show DemoAccount;
 import 'package:smart_pfe/screens/login_screen.dart';
 import 'package:smart_pfe/screens/shell/role_shell.dart';
 import 'package:smart_pfe/screens/shell/shell_section.dart';
@@ -253,6 +254,66 @@ void main() {
     await tapKey(tester, 'approve-allocation');
     expect(state.lastAllocation!.isApproved, isTrue);
     expect(state.allocationCandidates, isEmpty);
+  });
+
+  testWidgets('admin account and comparison pages are available', (
+    WidgetTester tester,
+  ) async {
+    useSize(tester, const Size(1400, 1200));
+    final AppState state = AppState(locale: const Locale('en'));
+    await tester.pumpWidget(buildApp(state));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'demo-admin');
+
+    await tapKey(tester, 'nav-accounts');
+    expect(
+      find.byKey(const ValueKey<String>('section-accounts')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('add-account')), findsOneWidget);
+    await tapKey(tester, 'add-account');
+    await tester.enterText(
+      find.byKey(const Key('account-email')),
+      'second.member@univ-ouargla.dz',
+    );
+    await tester.enterText(
+      find.byKey(const Key('account-password')),
+      'memberpass123',
+    );
+    await tapKey(tester, 'save-account');
+    expect(
+      state.accounts.any(
+        (DemoAccount account) =>
+            account.email == 'second.member@univ-ouargla.dz',
+      ),
+      isTrue,
+    );
+
+    await tapKey(tester, 'nav-defense');
+    expect(find.byKey(const Key('add-defense')), findsOneWidget);
+    await tapKey(tester, 'add-defense');
+    expect(find.byKey(const Key('save-defense')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('defense-room')), 'QA Room');
+    await tapKey(tester, 'save-defense');
+    expect(state.groupById('G6')?.defenseInfo, isNotNull);
+
+    await tapKey(tester, 'nav-reports');
+    expect(
+      find.byKey(const ValueKey<String>('section-reports')),
+      findsOneWidget,
+    );
+    final OutlinedButton exportBefore = tester.widget<OutlinedButton>(
+      find.byKey(const Key('export-comparison')),
+    );
+    expect(exportBefore.onPressed, isNull);
+    await tapKey(tester, 'run-comparison');
+    expect(state.allocationBenchmarks.length, 3);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1200));
+    await tester.pumpAndSettle();
+    final OutlinedButton exportAfter = tester.widget<OutlinedButton>(
+      find.byKey(const Key('export-comparison')),
+    );
+    expect(exportAfter.onPressed, isNotNull);
   });
 
   testWidgets('shell routes are guarded when logged out', (

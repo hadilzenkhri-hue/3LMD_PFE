@@ -8,13 +8,32 @@ import '../models/teacher.dart';
 
 /// Shows an [ActionResult] as a snackbar (red for failures).
 void showResult(BuildContext context, ActionResult result) {
-  final StatusColors colors = Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
+  final StatusColors colors =
+      Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      backgroundColor: result.success ? null : colors.rejected,
-      content: Text(result.message.resolve(context.l10n)),
-    ));
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
+        backgroundColor: result.success ? null : colors.rejected,
+        content: Text(
+          result.message.resolve(context.l10n),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+}
+
+/// Pick a stable direction for mixed Arabic / Latin content and numeric values.
+TextDirection textDirectionFor(String value, TextDirection fallback) {
+  final Match? arabic = RegExp(r'[\u0600-\u06FF]').firstMatch(value);
+  final Match? latin = RegExp(r'[A-Za-z]').firstMatch(value);
+  if (arabic == null && latin == null) return TextDirection.ltr;
+  if (arabic == null) return TextDirection.ltr;
+  if (latin == null) return TextDirection.rtl;
+  return arabic.start < latin.start ? TextDirection.rtl : TextDirection.ltr;
 }
 
 String formatDate(BuildContext context, DateTime d) =>
@@ -54,17 +73,25 @@ class SectionPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (subtitle != null) ...<Widget>[
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],
             ),
-            if (actions.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: actions),
+            if (actions.isNotEmpty)
+              Wrap(spacing: 8, runSpacing: 8, children: actions),
           ],
         ),
         const SizedBox(height: 20),
@@ -85,16 +112,23 @@ class StatGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (BuildContext context, BoxConstraints c) {
-      const double gap = 16;
-      final int columns = c.maxWidth >= 1000 ? 4 : (c.maxWidth >= 640 ? 2 : 1);
-      final double width = (c.maxWidth - gap * (columns - 1)) / columns;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: <Widget>[for (final Widget child in children) SizedBox(width: width, child: child)],
-      );
-    });
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        const double gap = 16;
+        final int columns = c.maxWidth >= 1000
+            ? 4
+            : (c.maxWidth >= 640 ? 2 : 1);
+        final double width = (c.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: <Widget>[
+            for (final Widget child in children)
+              SizedBox(width: width, child: child),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -141,15 +175,25 @@ class StatCard extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   valueWidget ??
-                      Text(
-                        value!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                      Directionality(
+                        textDirection: textDirectionFor(
+                          value!,
+                          Directionality.of(context),
+                        ),
+                        child: Text(
+                          value!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                 ],
               ),
@@ -192,7 +236,18 @@ class InfoCard extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Expanded(
-                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  child: Directionality(
+                    textDirection: textDirectionFor(
+                      title,
+                      Directionality.of(context),
+                    ),
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
                 ?trailing,
               ],
@@ -223,10 +278,27 @@ class InfoLine extends StatelessWidget {
         children: <Widget>[
           SizedBox(
             width: 150,
-            child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           Expanded(
-            child: Text(value, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Directionality(
+              textDirection: textDirectionFor(
+                value,
+                Directionality.of(context),
+              ),
+              child: Text(
+                value,
+                textAlign: TextAlign.start,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -235,7 +307,11 @@ class InfoLine extends StatelessWidget {
 }
 
 class EmptyHint extends StatelessWidget {
-  const EmptyHint({super.key, required this.text, this.icon = Icons.inbox_rounded});
+  const EmptyHint({
+    super.key,
+    required this.text,
+    this.icon = Icons.inbox_rounded,
+  });
 
   final String text;
   final IconData icon;
@@ -250,7 +326,12 @@ class EmptyHint extends StatelessWidget {
           Icon(icon, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
         ],
       ),
@@ -260,7 +341,12 @@ class EmptyHint extends StatelessWidget {
 
 /// Highlighted box for a rejection reason or an admin note.
 class NoticeBox extends StatelessWidget {
-  const NoticeBox({super.key, required this.title, required this.text, this.isError = true});
+  const NoticeBox({
+    super.key,
+    required this.title,
+    required this.text,
+    this.isError = true,
+  });
 
   final String title;
   final String text;
@@ -268,7 +354,8 @@ class NoticeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final StatusColors colors = Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
+    final StatusColors colors =
+        Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
     final Color c = isError ? colors.rejected : colors.pending;
     final TextTheme tt = Theme.of(context).textTheme;
     return Container(
@@ -281,7 +368,13 @@ class NoticeBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(title, style: tt.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: tt.labelLarge?.copyWith(
+              color: c,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 4),
           Text(text, style: tt.bodyMedium),
         ],
@@ -298,12 +391,13 @@ class CapacityBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final StatusColors colors = Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
+    final StatusColors colors =
+        Theme.of(context).extension<StatusColors>() ?? StatusColors.light;
     final Color c = teacher.isFull
         ? colors.rejected
         : teacher.isNearFull
-            ? colors.pending
-            : colors.accepted;
+        ? colors.pending
+        : colors.accepted;
     return Row(
       children: <Widget>[
         Expanded(
@@ -318,9 +412,13 @@ class CapacityBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          '${teacher.currentLoad}/${teacher.maxCapacity}',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            '${teacher.currentLoad}/${teacher.maxCapacity}',
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ),
       ],
     );
@@ -344,7 +442,14 @@ class ProgressLine extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text('$percent%', style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            '$percent%',
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
       ],
     );
   }

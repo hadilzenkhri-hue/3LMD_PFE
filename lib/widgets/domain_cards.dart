@@ -1,3 +1,5 @@
+// ignore_for_file: curly_braces_in_flow_control_structures
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -16,22 +18,30 @@ class CardGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (BuildContext context, BoxConstraints c) {
-      const double gap = 16;
-      final int columns = (c.maxWidth / minCardWidth).floor().clamp(1, 3);
-      final double width = (c.maxWidth - gap * (columns - 1)) / columns;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: <Widget>[for (final Widget w in children) SizedBox(width: width, child: w)],
-      );
-    });
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        const double gap = 16;
+        final int columns = (c.maxWidth / minCardWidth).floor().clamp(1, 3);
+        final double width = (c.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: <Widget>[
+            for (final Widget w in children) SizedBox(width: width, child: w),
+          ],
+        );
+      },
+    );
   }
 }
 
 /// Teacher summary card with optional action buttons.
 class TeacherCard extends StatelessWidget {
-  const TeacherCard({super.key, required this.teacher, this.actions = const <Widget>[]});
+  const TeacherCard({
+    super.key,
+    required this.teacher,
+    this.actions = const <Widget>[],
+  });
 
   final Teacher teacher;
   final List<Widget> actions;
@@ -46,15 +56,32 @@ class TeacherCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('${teacher.rank} · ${teacher.specialty}', style: tt.bodySmall),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              '${teacher.rank} · ${teacher.specialty}',
+              style: tt.bodySmall,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(teacher.bio, maxLines: 3, overflow: TextOverflow.ellipsis),
+          Directionality(
+            textDirection: textDirectionFor(
+              teacher.bio,
+              Directionality.of(context),
+            ),
+            child: Text(
+              teacher.bio,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: <Widget>[
-              for (final String k in teacher.keywords) Chip(label: Text(k), visualDensity: VisualDensity.compact),
+              for (final String k in teacher.keywords)
+                Chip(label: Text(k), visualDensity: VisualDensity.compact),
             ],
           ),
           const SizedBox(height: 12),
@@ -69,12 +96,17 @@ class TeacherCard extends StatelessWidget {
           CapacityBar(teacher: teacher),
           const SizedBox(height: 6),
           Text(
-            l10n.format('field.seatsLeft', <String, String>{'count': '${teacher.remainingCapacity}'}),
+            l10n.countLabel('seats', teacher.remainingCapacity),
             style: tt.bodySmall,
           ),
           if (actions.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: actions),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: actions,
+            ),
           ],
         ],
       ),
@@ -84,7 +116,11 @@ class TeacherCard extends StatelessWidget {
 
 /// Topic card for catalogs, with optional action buttons.
 class TopicCard extends StatelessWidget {
-  const TopicCard({super.key, required this.topic, this.actions = const <Widget>[]});
+  const TopicCard({
+    super.key,
+    required this.topic,
+    this.actions = const <Widget>[],
+  });
 
   final Topic topic;
   final List<Widget> actions;
@@ -104,35 +140,72 @@ class TopicCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(child: Text(topic.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                Expanded(
+                  child: Directionality(
+                    textDirection: textDirectionFor(
+                      topic.title,
+                      Directionality.of(context),
+                    ),
+                    child: Text(
+                      topic.title,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 StatusBadge.topic(topic.status),
               ],
             ),
             const SizedBox(height: 8),
-            Text(s.teacherById(topic.teacherId)?.name ?? '—', style: tt.bodyMedium),
-            const SizedBox(height: 4),
             Text(
-              '${topic.specialty} · ${l10n.format('field.maxStudents', <String, String>{'max': '${topic.maxStudents}'})}',
-              style: tt.bodySmall,
+              s.teacherById(topic.teacherId)?.name ?? '—',
+              style: tt.bodyMedium,
+            ),
+            const SizedBox(height: 4),
+            Directionality(
+              textDirection: textDirectionFor(
+                topic.specialty,
+                Directionality.of(context),
+              ),
+              child: Text(
+                '${topic.specialty} · ${l10n.format('field.maxStudents', <String, String>{'max': '${topic.maxStudents}'})}',
+                style: tt.bodySmall,
+              ),
             ),
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: topic.isAvailable
-                  ? const StatusBadge(status: ProjectStatus.accepted, labelKey: 'topic.available')
+                  ? const StatusBadge(
+                      status: ProjectStatus.accepted,
+                      labelKey: 'topic.available',
+                    )
                   : StatusBadge(
                       status: ProjectStatus.draft,
-                      labelKey: group == null ? 'topic.unavailable' : 'topic.taken',
+                      labelKey: group == null
+                          ? 'topic.unavailable'
+                          : 'topic.taken',
                     ),
             ),
             if (group != null) ...<Widget>[
               const SizedBox(height: 6),
-              Text(l10n.format('field.assignedTo', <String, String>{'group': group}), style: tt.bodySmall),
+              Text(
+                l10n.format('field.assignedTo', <String, String>{
+                  'group': group,
+                }),
+                style: tt.bodySmall,
+              ),
             ],
             if (actions.isNotEmpty) ...<Widget>[
               const SizedBox(height: 12),
-              Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: actions),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: actions,
+              ),
             ],
           ],
         ),
@@ -151,7 +224,9 @@ class TopicTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final String? teacher = showTeacher ? context.watch<AppState>().teacherById(topic.teacherId)?.name : null;
+    final String? teacher = showTeacher
+        ? context.watch<AppState>().teacherById(topic.teacherId)?.name
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -164,14 +239,32 @@ class TopicTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(topic.title, style: Theme.of(context).textTheme.titleSmall),
+                    Directionality(
+                      textDirection: textDirectionFor(
+                        topic.title,
+                        Directionality.of(context),
+                      ),
+                      child: Text(
+                        topic.title,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       <String>[
                         ?teacher,
                         topic.specialty,
-                        l10n.format('field.maxStudents', <String, String>{'max': '${topic.maxStudents}'}),
+                        l10n.format('field.maxStudents', <String, String>{
+                          'max': '${topic.maxStudents}',
+                        }),
                       ].join(' · '),
+                      textDirection: textDirectionFor(
+                        <String>[
+                          ?teacher,
+                          topic.specialty,
+                        ].whereType<String>().join(' · '),
+                        Directionality.of(context),
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -183,11 +276,18 @@ class TopicTile extends StatelessWidget {
           ),
           if (topic.rejectionReason != null) ...<Widget>[
             const SizedBox(height: 8),
-            NoticeBox(title: l10n.t('field.rejectionReason'), text: topic.rejectionReason!),
+            NoticeBox(
+              title: l10n.t('field.rejectionReason'),
+              text: topic.rejectionReason!,
+            ),
           ],
           if (topic.adminNote != null) ...<Widget>[
             const SizedBox(height: 8),
-            NoticeBox(title: l10n.t('field.adminNote'), text: topic.adminNote!, isError: false),
+            NoticeBox(
+              title: l10n.t('field.adminNote'),
+              text: topic.adminNote!,
+              isError: false,
+            ),
           ],
         ],
       ),
@@ -208,11 +308,17 @@ class DefenseDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        InfoLine(label: l10n.t('field.date'), value: formatDate(context, slot.date)),
+        InfoLine(
+          label: l10n.t('field.date'),
+          value: formatDate(context, slot.date),
+        ),
         InfoLine(label: l10n.t('field.time'), value: slot.time),
         InfoLine(label: l10n.t('field.room'), value: slot.room),
         const SizedBox(height: 8),
-        Text(l10n.t('field.committee'), style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          l10n.t('field.committee'),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
         for (final String id in slot.committee)
           ListTile(
             dense: true,
@@ -236,7 +342,11 @@ class FileList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    if (files.isEmpty) return EmptyHint(text: l10n.t('empty.noFiles'), icon: Icons.folder_open_rounded);
+    if (files.isEmpty)
+      return EmptyHint(
+        text: l10n.t('empty.noFiles'),
+        icon: Icons.folder_open_rounded,
+      );
     return Column(
       children: <Widget>[
         for (final UploadedFile f in files)
@@ -244,7 +354,9 @@ class FileList extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.description_rounded),
             title: Text(f.name),
-            subtitle: Text('${f.readableSize} · ${formatDateTime(context, f.date)}'),
+            subtitle: Text(
+              '${f.readableSize} · ${formatDateTime(context, f.date)}',
+            ),
             trailing: onDownload == null
                 ? null
                 : IconButton(
@@ -267,7 +379,11 @@ class NotesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (notes.isEmpty) return EmptyHint(text: context.l10n.t('empty.noNotes'), icon: Icons.comment_rounded);
+    if (notes.isEmpty)
+      return EmptyHint(
+        text: context.l10n.t('empty.noNotes'),
+        icon: Icons.comment_rounded,
+      );
     return Column(
       children: <Widget>[
         for (int i = 0; i < notes.length; i++)

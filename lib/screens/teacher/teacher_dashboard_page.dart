@@ -20,8 +20,12 @@ class TeacherDashboardPage extends StatelessWidget {
     final StatusColors sc = Theme.of(context).extension<StatusColors>()!;
     final List<StudentGroup> incoming = s.incomingRequestsFor(t.id);
     final List<Topic> topics = s.topicsOfTeacher(t.id);
-    final int approved = topics.where((Topic x) => x.status == TopicStatus.approved).length;
-    final int pendingTopics = topics.where((Topic x) => x.status == TopicStatus.pendingApproval).length;
+    final int approved = topics
+        .where((Topic x) => x.status == TopicStatus.approved)
+        .length;
+    final int pendingTopics = topics
+        .where((Topic x) => x.status == TopicStatus.pendingApproval)
+        .length;
 
     return SectionPage(
       title: l10n.t('nav.overview'),
@@ -32,16 +36,29 @@ class TeacherDashboardPage extends StatelessWidget {
           title: l10n.t('field.capacity'),
           icon: Icons.speed_rounded,
           trailing: t.isFull
-              ? const StatusBadge(status: ProjectStatus.rejected, labelKey: 'teacher.full')
+              ? const StatusBadge(
+                  status: ProjectStatus.rejected,
+                  labelKey: 'teacher.full',
+                )
               : (t.isNearFull
-                  ? const StatusBadge(status: ProjectStatus.pending, labelKey: 'teacher.nearFull')
-                  : const StatusBadge(status: ProjectStatus.accepted, labelKey: 'teacher.seatsOk')),
+                    ? const StatusBadge(
+                        status: ProjectStatus.pending,
+                        labelKey: 'teacher.nearFull',
+                      )
+                    : const StatusBadge(
+                        status: ProjectStatus.accepted,
+                        labelKey: 'teacher.seatsOk',
+                      )),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                '${t.currentLoad} / ${t.maxCapacity}',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  '${t.currentLoad} / ${t.maxCapacity}',
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.w900),
+                ),
               ),
               const SizedBox(height: 8),
               CapacityBar(teacher: t),
@@ -67,22 +84,33 @@ class TeacherDashboardPage extends StatelessWidget {
             ],
           ),
         ),
-        StatGrid(children: <Widget>[
-          StatCard(
-            icon: Icons.inbox_rounded,
-            label: l10n.t('stat.incoming'),
-            value: '${incoming.length}',
-            color: sc.pending,
-          ),
-          StatCard(icon: Icons.verified_rounded, label: l10n.t('stat.approvedTopics'), value: '$approved', color: sc.accepted),
-          StatCard(icon: Icons.hourglass_top_rounded, label: l10n.t('stat.pendingTopics'), value: '$pendingTopics'),
-          StatCard(
-            icon: Icons.groups_rounded,
-            label: l10n.t('stat.supervised'),
-            value: '${s.groupsSupervisedBy(t.id).length}',
-            color: Theme.of(context).colorScheme.secondary,
-          ),
-        ]),
+        StatGrid(
+          children: <Widget>[
+            StatCard(
+              icon: Icons.inbox_rounded,
+              label: l10n.t('stat.incoming'),
+              value: '${incoming.length}',
+              color: sc.pending,
+            ),
+            StatCard(
+              icon: Icons.verified_rounded,
+              label: l10n.t('stat.approvedTopics'),
+              value: '$approved',
+              color: sc.accepted,
+            ),
+            StatCard(
+              icon: Icons.hourglass_top_rounded,
+              label: l10n.t('stat.pendingTopics'),
+              value: '$pendingTopics',
+            ),
+            StatCard(
+              icon: Icons.groups_rounded,
+              label: l10n.t('stat.supervised'),
+              value: '${s.groupsSupervisedBy(t.id).length}',
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+          ],
+        ),
         InfoCard(
           title: l10n.t('card.quickActions'),
           icon: Icons.bolt_rounded,
@@ -90,12 +118,13 @@ class TeacherDashboardPage extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: <Widget>[
-              for (final (String id, IconData icon, String label) in <(String, IconData, String)>[
-                ('requests', Icons.inbox_rounded, 'nav.incoming'),
-                ('topics', Icons.library_books_rounded, 'nav.myTopics'),
-                ('supervision', Icons.groups_rounded, 'nav.supervision'),
-                ('profile', Icons.person_rounded, 'nav.profile'),
-              ])
+              for (final (String id, IconData icon, String label)
+                  in <(String, IconData, String)>[
+                    ('requests', Icons.inbox_rounded, 'nav.incoming'),
+                    ('topics', Icons.library_books_rounded, 'nav.myTopics'),
+                    ('supervision', Icons.groups_rounded, 'nav.supervision'),
+                    ('profile', Icons.person_rounded, 'nav.profile'),
+                  ])
                 OutlinedButton.icon(
                   key: Key('quick-$id'),
                   onPressed: () => ShellScope.navigate(context, id),
@@ -106,7 +135,9 @@ class TeacherDashboardPage extends StatelessWidget {
           ),
         ),
         InfoCard(
-          title: l10n.format('card.incomingCount', <String, String>{'count': '${incoming.length}'}),
+          title: l10n.format('card.incomingCount', <String, String>{
+            'count': '${incoming.length}',
+          }),
           icon: Icons.inbox_rounded,
           trailing: TextButton(
             onPressed: () => ShellScope.navigate(context, 'requests'),
@@ -118,9 +149,15 @@ class TeacherDashboardPage extends StatelessWidget {
               for (final StudentGroup g in incoming.take(3))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(child: Icon(Icons.groups_rounded)),
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.groups_rounded),
+                  ),
                   title: Text(g.groupName),
-                  subtitle: Text(s.topicById(g.requestedTopicId)?.title ?? g.proposedTopicTitle ?? '—'),
+                  subtitle: Text(
+                    s.topicById(g.requestedTopicId)?.title ??
+                        g.proposedTopicTitle ??
+                        '—',
+                  ),
                   trailing: StatusBadge.request(g.requestStatus),
                 ),
             ],
