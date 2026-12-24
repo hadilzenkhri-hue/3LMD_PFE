@@ -1,17 +1,39 @@
-# smart_pfe
+# Smart PFE
 
-A new Flutter project.
+A bilingual (Arabic/English), responsive Flutter Web prototype for graduation-project management and supervisor allocation at Kasdi Merbah University, Ouargla.
 
-## Getting Started
+## Included workflows
 
-This project is a starting point for a Flutter application.
+- Student: browse approved topics, submit and track supervision requests, manage the group workspace, and view defense information.
+- Teacher: review incoming requests, manage proposed topics, supervise assigned groups, and update progress.
+- Administration: manage academic phases, approve topics, assign delegated groups, run allocation strategies, and schedule defenses.
+- Interface: Arabic RTL and English LTR, light/dark themes, responsive navigation.
 
-A few resources to get you started if this is your first Flutter project:
+## Run locally
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Verify before deployment
+
+```bash
+flutter analyze
+flutter test
+flutter build web --release
+```
+
+## Demo access
+
+The current version is a front-end prototype backed by in-memory sample data. It does not yet connect to a production database or real university authentication service. Changes are reset when the app is restarted; file upload/download flows are simulated.
+
+All demo accounts use the password `demo1234`.
+
+- Student: `amina.benali@univ-ouargla.dz`
+- Teacher: `karim.haddad@univ-ouargla.dz`
+- Administration: `admin@univ-ouargla.dz`
+
+## Netlify
+
+The repository includes `netlify.toml`. Netlify builds the Flutter Web release into `build/web` and applies a single-page-app fallback for client-side routes. The build uses Flutter 3.50.3 to match the project SDK metadata.
